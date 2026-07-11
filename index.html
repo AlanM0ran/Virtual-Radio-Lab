@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RLC·AM — Sintonizador de Radio AM</title>
+<meta name="description" content="Laboratorio virtual: modulación AM, filtro RLC serie y demodulación por envolvente, con audio propio.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nameplate">
+  <div class="nameplate-brand">
+    <span class="brand-mark">RLC<span class="brand-dot">·</span>AM</span>
+    <span class="brand-sub">Laboratorio virtual — sintonización AM</span>
+  </div>
+  <div class="nameplate-meta">
+    <span class="badge" id="badge-fs">fs = 44.1 kHz</span>
+    <span class="badge badge-accent">modelo a escala de audio</span>
+  </div>
+</header>
+
+<main class="rack">
+
+  <!-- ======================= CANALES DE AUDIO ======================= -->
+  <section class="panel panel-channels" aria-labelledby="tit-canales">
+    <div class="panel-header">
+      <span class="kicker">01</span>
+      <h2 id="tit-canales">Fuentes de audio</h2>
+    </div>
+    <p class="panel-note">Subí hasta 3 archivos (WAV o MP3) y asignales una frecuencia de emisión. Cada uno se modula en AM y se mezcla con los otros antes de pasar por el sintonizador.</p>
+
+    <div class="channels-grid" id="channels-grid">
+      <!-- generado por app.js: 3 slots de canal -->
+    </div>
+  </section>
+
+  <!-- ======================= SINTONIZADOR ======================= -->
+  <section class="panel panel-tuner" aria-labelledby="tit-tuner">
+    <div class="panel-header">
+      <span class="kicker">02</span>
+      <h2 id="tit-tuner">Sintonizador (circuito RLC serie)</h2>
+    </div>
+
+    <div class="control-primary">
+      <label for="input-frecuencia-recepcion">Frecuencia de recepción deseada</label>
+      <div class="control-primary-row">
+        <input type="number" id="input-frecuencia-recepcion" min="2" max="16" step="0.1" value="5">
+        <span class="unit">kHz</span>
+      </div>
+      <input type="range" id="slider-frecuencia-recepcion" min="2" max="16" step="0.1" value="5" class="slider-wide">
+    </div>
+
+    <p class="panel-note-small">El sintonizador varía <strong>C</strong> para mover la resonancia hasta la frecuencia pedida (igual que el capacitor variable de una radio real). Podés fijar C a mano en modo avanzado.</p>
+
+    <div class="control-grid">
+      <div class="control">
+        <label for="input-L">Inductancia L</label>
+        <input type="range" id="slider-L" min="1" max="50" step="0.5" value="10">
+        <div class="control-readout"><input type="number" id="input-L" min="1" max="50" step="0.5" value="10"><span class="unit">mH</span></div>
+      </div>
+      <div class="control">
+        <label for="input-R">Resistencia R</label>
+        <input type="range" id="slider-R" min="10" max="2000" step="10" value="200">
+        <div class="control-readout"><input type="number" id="input-R" min="10" max="2000" step="10" value="200"><span class="unit">Ω</span></div>
+      </div>
+      <div class="control">
+        <label for="input-C">Capacitancia C <span class="tag-auto" id="tag-c-auto">auto</span></label>
+        <input type="range" id="slider-C" min="1" max="8000" step="1" value="100" disabled>
+        <div class="control-readout"><input type="number" id="input-C" min="1" max="8000" step="1" value="100" disabled><span class="unit">nF</span></div>
+      </div>
+    </div>
+
+    <label class="checkbox-row">
+      <input type="checkbox" id="check-modo-avanzado">
+      Modo avanzado: editar C a mano (la resonancia deja de seguir la frecuencia pedida)
+    </label>
+
+    <div class="readout-strip">
+      <div class="readout"><span class="readout-label">f. resonancia</span><span class="readout-value" id="disp-fres">—</span></div>
+      <div class="readout"><span class="readout-label">Q</span><span class="readout-value" id="disp-Q">—</span></div>
+      <div class="readout"><span class="readout-label">ancho de banda</span><span class="readout-value" id="disp-bw">—</span></div>
+    </div>
+
+    <div class="control-grid control-grid-3">
+      <div class="control">
+        <label for="input-indice-mod">Índice de modulación m</label>
+        <input type="range" id="input-indice-mod" min="0.1" max="1.5" step="0.05" value="0.8">
+        <div class="control-readout"><span class="readout-inline" id="disp-indice-mod">0.80</span></div>
+      </div>
+      <div class="control">
+        <label for="input-ancho-audio">Ancho de banda de audio</label>
+        <input type="range" id="input-ancho-audio" min="1" max="4" step="0.1" value="3">
+        <div class="control-readout"><span class="readout-inline" id="disp-ancho-audio">3.0</span><span class="unit">kHz</span></div>
+      </div>
+      <div class="control">
+        <label for="input-corte-post">Filtro post-demodulación</label>
+        <input type="range" id="input-corte-post" min="0.3" max="5" step="0.1" value="2">
+        <div class="control-readout"><span class="readout-inline" id="disp-corte-post">2.0</span><span class="unit">kHz</span></div>
+      </div>
+    </div>
+    <p class="panel-note-small" id="nota-sobremodulacion" hidden>⚠ m &gt; 1: la envolvente se recorta (sobremodulación) — vas a escuchar distorsión aunque estés bien sintonizado.</p>
+  </section>
+
+  <!-- ======================= CIRCUITO ======================= -->
+  <section class="panel panel-circuit" aria-labelledby="tit-circuito">
+    <div class="panel-header">
+      <span class="kicker">03</span>
+      <h2 id="tit-circuito">Esquema del circuito</h2>
+    </div>
+    <div class="circuit-holder" id="circuit-holder"><!-- SVG inyectado por app.js --></div>
+  </section>
+
+  <button id="btn-procesar" class="btn-main">
+    <span class="btn-main-label">Sintonizar y demodular</span>
+    <span class="btn-main-spinner" id="btn-spinner" hidden></span>
+  </button>
+  <p class="panel-note-small" id="msg-estado" role="status"></p>
+
+  <!-- ======================= DIAL ======================= -->
+  <section class="panel panel-dial" aria-labelledby="tit-dial">
+    <div class="panel-header">
+      <span class="kicker">04</span>
+      <h2 id="tit-dial">Dial de sintonía</h2>
+    </div>
+    <canvas id="canvas-dial" width="900" height="220"></canvas>
+    <div class="dial-diagnostico" id="dial-diagnostico"></div>
+  </section>
+
+  <!-- ======================= OSCILOSCOPIO ======================= -->
+  <section class="panel panel-scope" aria-labelledby="tit-scope">
+    <div class="panel-header">
+      <span class="kicker">05</span>
+      <h2 id="tit-scope">Osciloscopio</h2>
+      <div class="panel-header-actions" id="ventana-tiempo-botones">
+        <button class="chip" data-ms="2">2 ms</button>
+        <button class="chip is-active" data-ms="10">10 ms</button>
+        <button class="chip" data-ms="50">50 ms</button>
+      </div>
+    </div>
+    <canvas id="canvas-osciloscopio" width="1200" height="360"></canvas>
+  </section>
+
+  <!-- ======================= ESPECTRO ======================= -->
+  <section class="panel panel-spectrum" aria-labelledby="tit-espectro">
+    <div class="panel-header">
+      <span class="kicker">06</span>
+      <h2 id="tit-espectro">Analizador de espectro</h2>
+    </div>
+    <canvas id="canvas-espectro" width="1200" height="360"></canvas>
+  </section>
+
+  <!-- ======================= SALIDA ======================= -->
+  <section class="panel panel-output" aria-labelledby="tit-salida">
+    <div class="panel-header">
+      <span class="kicker">07</span>
+      <h2 id="tit-salida">Señal recibida</h2>
+    </div>
+    <audio id="audio-demodulado" controls></audio>
+    <button id="btn-descargar" class="btn-secondary" disabled>Descargar audio demodulado (.wav)</button>
+  </section>
+
+  <!-- ======================= FUNDAMENTO FÍSICO ======================= -->
+  <section class="panel panel-physics" aria-labelledby="tit-fisica">
+    <div class="panel-header panel-header-toggle" id="btn-toggle-fisica" role="button" tabindex="0" aria-expanded="false" aria-controls="fisica-contenido">
+      <span class="kicker">i</span>
+      <h2 id="tit-fisica">Fundamento físico</h2>
+      <span class="chevron" id="chevron-fisica">▾</span>
+    </div>
+
+    <div class="fisica-contenido" id="fisica-contenido" hidden>
+
+      <article>
+        <h3>1. Modulación de amplitud (AM)</h3>
+        <p>Cada emisora superpone su audio <span class="mathvar">x(t)</span> (normalizado entre -1 y 1) sobre una portadora senoidal de frecuencia propia <span class="mathvar">f_c</span>:</p>
+        <div class="formula" data-tex="y(t) = \big[1 + m \cdot x(t)\big] \cos(2\pi f_c t)"></div>
+        <p><span class="mathvar">m</span> es el índice de modulación. Con <span class="mathvar">m ≤ 1</span> la envolvente sigue fielmente a <span class="mathvar">x(t)</span>; con <span class="mathvar">m &gt; 1</span> la envolvente se recorta (sobremodulación) y aparece distorsión aunque el receptor esté perfectamente sintonizado.</p>
+      </article>
+
+      <article>
+        <h3>2. Circuito RLC serie y resonancia</h3>
+        <p>La impedancia de un RLC serie en función de la frecuencia es:</p>
+        <div class="formula" data-tex="Z(f) = R + j\left(2\pi f L - \dfrac{1}{2\pi f C}\right)"></div>
+        <p>y la transferencia de corriente que usamos como filtro es <span class="mathvar">H(f)=1/Z(f)</span>. Su magnitud es máxima cuando la parte reactiva se anula, es decir en la frecuencia de resonancia:</p>
+        <div class="formula" data-tex="f_0 = \dfrac{1}{2\pi\sqrt{LC}} \qquad\Rightarrow\qquad |H(f_0)| = \dfrac{1}{R}"></div>
+        <p>La selectividad del circuito se resume en el factor de calidad y el ancho de banda a -3 dB:</p>
+        <div class="formula" data-tex="Q = \dfrac{2\pi f_0 L}{R} = \dfrac{1}{R}\sqrt{\dfrac{L}{C}} \qquad\qquad \text{BW} = \dfrac{f_0}{Q}"></div>
+        <p>R chico o L grande ⇒ Q alto ⇒ resonancia angosta (más selectivo, pero también más sensible a desintonía). Podés variar los tres sliders y ver cómo cambia la curva en el analizador de espectro.</p>
+      </article>
+
+      <article>
+        <h3>3. Sintonizar: variar C</h3>
+        <p>Una radio real sintoniza girando un capacitor variable (o, en diseños más viejos, un núcleo de inductancia variable), corriendo <span class="mathvar">f_0</span> hasta coincidir con la portadora deseada. Acá el control "Frecuencia de recepción" resuelve <span class="mathvar">C</span> a partir de <span class="mathvar">f_0</span> y <span class="mathvar">L</span>:</p>
+        <div class="formula" data-tex="C = \dfrac{1}{(2\pi f_0)^2\, L}"></div>
+      </article>
+
+      <article>
+        <h3>4. Demodulación por envolvente</h3>
+        <p>Para recuperar el audio, se rectifica la señal filtrada y se pasa por un pasabajos que elimina el rizado de la portadora:</p>
+        <div class="formula" data-tex="e(t) = \text{LPF}\Big\{\,\big|\,s_{\text{filtrada}}(t)\,\big|\,\Big\}"></div>
+        <p>Esto funciona bien cuando la portadora es mucho más alta que el ancho de banda del audio. Ver la nota de escala más abajo: en este laboratorio esa relación es más chica que en una radio real, así que vas a notar más rizado que en un receptor físico.</p>
+      </article>
+
+      <article>
+        <h3>5. Nota sobre el modelo a escala</h3>
+        <p>La banda de AM real va de ~530 a 1700 kHz. Muestrear eso directamente requeriría decenas de MHz de frecuencia de muestreo, inviable para procesar y graficar en un navegador. Por eso este laboratorio <strong>reescala toda la banda a un rango audible (2-16 kHz)</strong>, conservando exactamente las mismas fórmulas de impedancia, resonancia y modulación — lo que cambia es la escala de frecuencias, no la física. El ancho de banda de audio también se limita antes de modular (igual que en AM real, que transmite con fidelidad reducida) para que las bandas laterales no aliasen contra la frecuencia de Nyquist (fs/2 = 22.05 kHz).</p>
+      </article>
+
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <p>RLC·AM — laboratorio virtual construido con HTML/CSS/JS puro, sin frameworks. FFT propia (radix-2), Web Audio API para decodificar los archivos subidos.</p>
+</footer>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="dsp.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
